@@ -906,6 +906,66 @@ export function mergePrefs(device: SyncPrefs, cloud: SyncPrefs, base: SyncPrefs 
   return out;
 }
 
+/**
+ * What the two sides held, for the two grow-and-shrink sets (completed days, starred words), right after the last good
+ * sync. Without it a union cannot tell "unchecked here" from "never checked here", so an unchecked day came straight back
+ * from the account. Kept on the device link (not synced); null/absent = never synced, which merges as a plain union.
+ */
+export interface BaseProgress {
+  completedDays: number[];
+  masteredVocabIds: string[];
+}
+
+export const baseProgressOf = (s: SyncSnapshot): BaseProgress => ({
+  completedDays: [...s.progress.completedDays].sort(byNumber),
+  masteredVocabIds: [...s.progress.masteredVocabIds].sort(),
+});
+
+/** Reads a saved base back safely (localStorage): anything odd is dropped, and a missing one means "no base". */
+export function sanitizeBaseProgress(raw: unknown): BaseProgress | null {
+  if (!isRecord(raw)) return null;
+  const days = raw["completedDays"];
+  const words = raw["masteredVocabIds"];
+  if (!Array.isArray(days) || !Array.isArray(words)) return null;
+  return {
+    completedDays: days.filter((d): d is number => Number.isInteger(d) && d > 0).sort(byNumber),
+    masteredVocabIds: words
+      .filter((w): w is string => typeof w === "string" && WORD_ID_RE.test(w))
+      .sort(),
+  };
+}
+
+/** The base without the days a sync is dropping or taking from the account (same days `stripDays` takes off the sides). */
+function stripBaseDays(base: BaseProgress, days: Iterable<number>): BaseProgress {
+  const gone = new Set(days);
+  if (gone.size === 0) return base;
+  return {
+    completedDays: base.completedDays.filter((d) => !gone.has(d)),
+    masteredVocabIds: base.masteredVocabIds.filter((id) => !gone.has(dayOfWordId(id))),
+  };
+}
+
+/**
+ * Three-way merge of a set of marks. Without a base: the union (a first meeting). With one: a mark both sides hold
+ * stays; a mark only one side holds is NEW if the base didn't have it (kept) and REMOVED by the other side if the base
+ * did (dropped). So an unchecked day stays unchecked, and a day checked elsewhere is still picked up.
+ */
+function mergeMarks<T extends string | number>(
+  device: readonly T[],
+  cloud: readonly T[],
+  base: readonly T[] | undefined,
+): T[] {
+  const onDevice = new Set(device);
+  const inCloud = new Set(cloud);
+  const inBase = base === undefined ? null : new Set(base);
+  const out: T[] = [];
+  for (const mark of new Set([...device, ...cloud])) {
+    if (onDevice.has(mark) && inCloud.has(mark)) out.push(mark);
+    else if (inBase === null || !inBase.has(mark)) out.push(mark);
+  }
+  return out;
+}
+
 export interface SyncSummary {
   /** Days the result has that this device didn't. */
   daysFromCloud: number;
@@ -922,13 +982,17 @@ export interface SyncSummary {
 /**
  * The data part of a merge (PLAN.md, Phase 9 rule 1): union of days, and a day on both sides with different content
  * keeps THIS DEVICE's version (lessons have no timestamps); word records merge per word (see `pickRecord`); the two
- * counters take the larger value, and so does each day of the study log (`mergeLogs`); completed days and starred ids are the union; a weak id follows whichever side won
+ * counters take the larger value, and so does each day of the study log (`mergeLogs`); completed days and starred ids are the union on a first meeting, and a three-way merge against `base` after that (an unchecked day stays unchecked); a weak id follows whichever side won
  * that word's record (so a right answer that cleared it isn't undone), or the union when only one side has the
  * record. Since Q10 the writing records, the writing day log and the badges are merged too (`mergeWriting`,
  * `mergeWritingLog`, `mergeBadges`). Prefs are merged as on a first meeting (the account's win unless only the device has one); `planSync`
  * redoes them against the saved base. Deletions are NOT handled here (see `planSync`). Pure: neither input is changed.
  */
-export function mergeSnapshots(device: SyncSnapshot, cloud: SyncSnapshot): SyncSnapshot {
+export function mergeSnapshots(
+  device: SyncSnapshot,
+  cloud: SyncSnapshot,
+  base: BaseProgress | null = null,
+): SyncSnapshot {
   const lessonByDay = new Map<number, DayLesson>();
   for (const lesson of cloud.lessons) lessonByDay.set(lesson.dayNumber, lesson);
   for (const lesson of device.lessons) lessonByDay.set(lesson.dayNumber, lesson); // this device wins
@@ -966,8 +1030,14 @@ export function mergeSnapshots(device: SyncSnapshot, cloud: SyncSnapshot): SyncS
   return {
     lessons,
     progress: {
-      completedDays: [...new Set([...d.completedDays, ...c.completedDays])].sort(byNumber),
-      masteredVocabIds: [...new Set([...d.masteredVocabIds, ...c.masteredVocabIds])].sort(),
+      completedDays: mergeMarks(d.completedDays, c.completedDays, base?.completedDays).sort(
+        byNumber,
+      ),
+      masteredVocabIds: mergeMarks(
+        d.masteredVocabIds,
+        c.masteredVocabIds,
+        base?.masteredVocabIds,
+      ).sort(),
       weakVocabIds: weakVocabIds.sort(),
       vocabMemory,
       totalQuizzesTaken: Math.max(d.totalQuizzesTaken, c.totalQuizzesTaken),
@@ -996,6 +1066,8 @@ export interface SyncContext {
   seenTombstones: Readonly<Record<string, string>>;
   /** What the prefs were on both sides after the last sync; null = never synced. */
   basePrefs: SyncPrefs | null;
+  /** Completed days and starred words on both sides after the last sync; null/absent = never synced (plain union). */
+  baseProgress?: BaseProgress | null;
   /** Used as the time of any tombstone this sync creates. */
   now: Date;
 }
@@ -1027,6 +1099,8 @@ export type SyncPlan =
       nextSeen: Record<string, string>;
       /** The prefs this device should remember as "what we both held" after a successful sync. */
       nextBasePrefs: SyncPrefs;
+      /** The completed days / starred words this device should remember as "what we both held" after a successful sync. */
+      nextBaseProgress: BaseProgress;
     }
   | { ok: false; message: string };
 
@@ -1073,9 +1147,21 @@ function planMerge(device: SyncSnapshot, cloud: SyncSnapshot, ctx: SyncContext) 
 
   // Whatever is still tombstoned (or was just deleted here) must not survive in the account's copy either.
   const deadDays = [...pending, ...Object.keys(tombstones).map(dayOfKey)];
+  // The saved base only counts while BOTH sides hold lessons: an emptied device or account is never read as "everything was
+  // unchecked" (EMPTINESS IS NEVER A DELETION). Its days are stripped the same way the two sides are.
+  const base =
+    ctx.linked && ctx.baseProgress && device.lessons.length > 0 && cloud.lessons.length > 0
+      ? stripBaseDays(ctx.baseProgress, [
+          ...removedDays,
+          ...adoptedDays,
+          ...deadDays,
+          ...replacedDays,
+        ])
+      : null;
   const merged = mergeSnapshots(
     stripDays(device, [...removedDays, ...adoptedDays]),
     stripDays(cloud, [...deadDays, ...replacedDays]),
+    base,
   );
   const prefs = mergePrefs(device.prefs, cloud.prefs, ctx.basePrefs);
   // A replaced-day record only matters while the day exists; deleting the day retires it.
@@ -1206,6 +1292,7 @@ export function planSync(
     adoptedDays,
     nextSeen: seenOf(result),
     nextBasePrefs: { ...result.prefs },
+    nextBaseProgress: baseProgressOf(result),
   };
 }
 

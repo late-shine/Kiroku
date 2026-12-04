@@ -53,10 +53,13 @@ import {
   describeSyncResult,
   deviceKey,
   isEmptySnapshot,
+  baseProgressOf,
   mergeSnapshots,
+  sanitizeBaseProgress,
   sanitizePrefs,
   snapshotOf,
   stripDays,
+  type BaseProgress,
   type SyncContext,
   type SyncMode,
   type SyncPlan,
@@ -149,6 +152,8 @@ type Link = {
   seen: Record<string, string>;
   /** The prefs both sides held after the last sync. */
   base: SyncPrefs | null;
+  /** The completed days / starred words both sides held after the last sync (lets an unchecked day stay unchecked). */
+  baseProgress: BaseProgress | null;
 };
 
 function readLink(): Link | null {
@@ -175,6 +180,7 @@ function readLink(): Link | null {
         : [],
       seen,
       base: "base" in r ? sanitizePrefs(r["base"]) : null,
+      baseProgress: sanitizeBaseProgress(r["baseProgress"]),
     };
   } catch {
     return null;
@@ -348,6 +354,7 @@ export function useSync({
       pendingReplaces: linked && before ? before.pendingReplaces : [],
       seenTombstones: linked && before ? before.seen : {},
       basePrefs: linked && before ? before.base : null,
+      baseProgress: linked && before ? before.baseProgress : null,
       now: new Date(),
     };
     const result = await runSync(
@@ -374,8 +381,11 @@ export function useSync({
         const gone = [...plan.removedDays, ...(linkRef.current?.pending ?? [])];
         // A day another device replaced is taken from the account, not from what this device still holds of it.
         const nowOnDevice = stripDays(deviceSnapshot(), plan.adoptedDays);
+        // Three-way against what the device held when this sync began: a day unchecked here DURING the sync stays
+        // unchecked, and a day the account dropped (unchecked on another device) is dropped here too.
+        const startedWith = baseProgressOf(stripDays(result.device, plan.adoptedDays));
         finalSnap = {
-          ...stripDays(mergeSnapshots(nowOnDevice, plan.result), gone),
+          ...stripDays(mergeSnapshots(nowOnDevice, plan.result, startedWith), gone),
           prefs: plan.result.prefs,
           tombstones: plan.result.tombstones,
         };
@@ -405,6 +415,7 @@ export function useSync({
             : [],
         seen: plan.nextSeen,
         base: plan.nextBasePrefs,
+        baseProgress: plan.nextBaseProgress,
       });
       startedFor.current = forUid;
       // Edits remerged during I/O are still dirty, not part of the acknowledged plan.
@@ -548,6 +559,7 @@ export function useSync({
             pendingReplaces: [],
             seen: {},
             base: null,
+            baseProgress: null,
           });
           startedFor.current = uid;
           setNotice({

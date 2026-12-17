@@ -4,7 +4,7 @@
 
 **GitHub →** [github.com/late-shine/Kiroku](https://github.com/late-shine/Kiroku) · **Live app →** [usekiroku.vercel.app](https://usekiroku.vercel.app/)
 
-**Status:** Active personal project. The core lessons, quiz, writing practice, photo check, rewards, writing stats, AI check-ins and cross-device sync are built. The newest photo-check behavior is still being observed through normal daily study. Remaining ideas are in the [Roadmap](#roadmap).
+**Status:** Active personal project. The core lessons, quiz, writing practice, photo check, rewards, writing stats, AI check-ins, Friends and cross-device sync are built. The newest photo-check behavior is still being observed through normal daily study. Remaining ideas are in the [Roadmap](#roadmap).
 
 ![A Kiroku lesson: grammar point, progress ring and the curriculum list](README_images/lesson-overview.png)
 
@@ -60,7 +60,7 @@ There are three modes:
 
 No account or API key is required for any of this. Manual copy and paste is the permanent default.
 
-**Optional accounts and sync.** Kiroku is local-first, but you can optionally sign in with Google and sync across devices when Firebase is configured. The first sync offers **Merge**, **Use my account's data** or **Use this device's data**; after that, automatic sync runs on app start, when the tab regains focus, when the connection returns and after local changes. **Sync now** and **Choose how to sync…** remain available. Sync includes lessons, completed days, stars and weak-word state, review memory, quiz counters, the 7-day study log, writing records, the writing day log, earned badges, pending and saved check-ins, your name and avatar, and selected display preferences. Writing preferences, check-in reminder settings, drafts, stamps, accent choice, photo-check counters, the Gemini key, music, active quiz state, voice choice and particle setting stay on the device. Deleting or replacing a day is announced to your other devices, so old state can't sneak back in. Restoring a backup adds to the account; it does not delete account-only days.
+**Optional accounts and sync.** Kiroku is local-first, but you can optionally sign in with Google and sync across devices when Firebase is configured. The first sync offers **Merge**, **Use my account's data** or **Use this device's data**; after that, automatic sync runs on app start, when the tab regains focus, when the connection returns and after local changes. **Sync now** and **Choose how to sync…** remain available. Sync includes lessons, completed days, stars and weak-word state, review memory, quiz counters, the 7-day study log, writing records, the writing day log, earned badges, pending and saved check-ins, your name and avatar, and selected display preferences. Writing preferences, check-in reminder settings, the daily review goal and due order, drafts, stamps, accent choice, photo-check counters, the Gemini key, music, active quiz state, voice choice and particle setting stay on the device. Deleting or replacing a day is announced to your other devices, so old state can't sneak back in. Restoring a backup adds to the account; it does not delete account-only days. Unchecking a finished day or removing a star syncs too, so it doesn't come back from another copy.
 
 **Optional Gemini help.** If you add your own Gemini API key, two buttons appear: *Fix with Gemini* repairs a reply that failed the check, and *Save with Gemini* does the Save-only step for you from pasted lesson text. Free-tier models are often busy, so Kiroku tries a chain of five in turn (45 seconds each) and shows you the trail. The result still goes through the same preview before anything is saved.
 
@@ -88,9 +88,13 @@ Pages earn a writing rank and badges, a rank stamp (Ink, Moss or Paper), and acc
 
 A quiz is a **round** — 10 words, 20, or all of them — and it ends with a score, the words you missed and a *Retry missed* button. Pick the scope: This day, All days, a Day range, or **Due today**.
 
-Every answer updates a small record for that word. It's a Leitner system: five boxes, with gaps of 1, 3, 7, 14 and 30 days. A wrong answer sends the word back to box 1. A right answer only moves it up a box if the word was actually due, so quizzing "All days" can't rush words up the ladder. A word in the top box counts as mastered, and your own star ("I already know this") works as a manual override.
+Every answer updates a small record for that word. It's a Leitner system: five boxes, with gaps of 1, 3, 7, 14 and 30 days. A wrong answer steps the word down to about half its box, rounded up (5 → 3, 4 → 2, 3 → 2, 2 → 1), so one slip doesn't erase all your progress. A right answer only moves it up a box if the word was actually due, so quizzing "All days" can't rush words up the ladder. A word in the top box counts as mastered, and your own star ("I already know this") works as a manual override.
 
-**Nothing is due until you say so.** A word enters review when you add it (the + on a word, or *Add this day's words to review* on the Vocab tab), answer it in any quiz, or miss it. A wrong answer says so ("Added to review — back tomorrow."). Restoring a backup doesn't dump a wall of cards on you. The Quiz tab shows a small due badge, and a Due today round asks the most overdue words first.
+**Nothing is due until you say so.** A word enters review when you add it (the + on a word, or *Add this day's words to review* on the Vocab tab), answer it in any quiz, or miss it. A wrong answer says when the word returns ("Stepped back in review — back in 3 days."). Restoring a backup doesn't dump a wall of cards on you. The Quiz tab shows a small badge with what's left of today's goal.
+
+**A calm daily goal.** Pick 10, 20 (the default), 30 or All. A due word answered in any scope counts toward it, and a Due today round never runs past what's left. When you reach the goal with words still waiting, you can stop there or tap *Review 10 more*. The **Order** setting decides what comes first: **Balanced** (the default: two recently due words, then one of the oldest), **Fresh first** or **Oldest first**.
+
+**Backlog piling up?** From 40 due words, *Spread out backlog* moves the extra ones across the next 7 or 14 days without changing their boxes.
 
 **Questions get harder as a word climbs.** Boxes 1–2 ask you to pick the meaning, box 3 asks you to choose the Japanese word, and boxes 4–5 ask you to type the reading in kana (katakana is accepted for hiragana; romaji isn't). A *Question style* row lets you force one style in any scope — "Choose the word" is the way out if you don't have a Japanese keyboard.
 
@@ -114,7 +118,17 @@ The Progress tab shows your days, mastered words, answers and word count, plus a
 
 The avatar button in the header opens your Profile page: a name, an avatar (a Google photo, one of eight kanji glyphs — 記 猫 月 葉 花 星 蛍 苔 — or a picture you upload, shrunk to a tiny square in your browser first), an at-a-glance line (streak, due today, mastered), the account and sync controls, your data, preferences and a danger zone.
 
-**Export** saves `kiroku-backup.json` — versioned (currently v7), with your lessons, progress, writing records, writing day log, earned badges, review records (including the optional miss streak behind targeted reinforcement), study log, and pending and saved check-ins. Check-in questions, answers, scores and feedback are preserved; backup files contain readable answers. **Restore** checks the file first, tells you what's in it, and asks before replacing anything; a damaged or too-new file is refused and changes nothing. Older backups from before versions still restore; backups without check-ins restore an empty journal. Writing preferences, check-in reminder settings, drafts, stamps, accent choice, photo-check counters, music settings, the voice choice, the particle setting and your Gemini key are never in the file. Resetting everything (you type "reset" to confirm) is in the Danger zone.
+**Export** saves `kiroku-backup.json` — versioned (currently v7), with your lessons, progress, writing records, writing day log, earned badges, review records (including the optional miss streak behind targeted reinforcement), study log, and pending and saved check-ins. Check-in questions, answers, scores and feedback are preserved; backup files contain readable answers. The *Restore a backup* buttons elsewhere in the app open your Profile and highlight this section. **Restore** checks the file first, tells you what's in it, and asks before replacing anything; a damaged or too-new file is refused and changes nothing. Older backups from before versions still restore; backups without check-ins restore an empty journal. Writing preferences, check-in reminder settings, the daily review goal and due order, drafts, stamps, accent choice, photo-check counters, music settings, the voice choice, the particle setting and your Gemini key are never in the file. Resetting everything (you type "reset" to confirm) is in the Danger zone.
+
+### Friends
+
+Friends is optional and needs a signed-in account. Trade a 10-character code or an invite link from your Profile page; you can have up to 12 friends, and you can remove or block anyone.
+
+- **Your card:** when sharing is on, accepted friends see your rank, study streak, kanji carved, words mastered, lesson, kanji and vocabulary counts, badges, your last 7 days of quiz answers and writing marks, and the card look you chose (banner, frame, status and so on). Your uploaded avatar is included unless you opt out.
+- **Side by side:** compare a week of study, mastery rings, writing ranks and shared badges with a friend, and send a small cheer (one per friend per day).
+- **What stays private:** your email, Google sign-in picture, lesson text, word lists and Gemini key are never shared. Nothing is shared until you save your sharing choice, and you can turn sharing off at any time.
+
+Stats on a card are self-reported, not verified achievements.
 
 ### Atmosphere, music and voice
 
@@ -131,7 +145,7 @@ Besides the welcome panel, there are small dismissible tip cards on the Quiz, Pr
 ## Your data and your key
 
 - **Local-first by default.** Without Firebase configuration, lessons and progress live in your browser's `localStorage`. Clear your browser data and they're gone, so export a backup now and then.
-- **Optional Firebase sync.** A signed-in account can sync lessons, progress, review memory, the 7-day study log, writing records, the writing day log, earned badges, pending and saved check-ins, your name and avatar, and selected display preferences between devices. Writing preferences, check-in reminder settings, drafts, stamps, accent choice, photo-check counters and the Gemini key are not backed up or synced. The Firebase web configuration is public by design; access is protected by `firebase/database.rules.json`, which must be published in the Firebase console.
+- **Optional Firebase sync.** A signed-in account can sync lessons, progress, review memory, the 7-day study log, writing records, the writing day log, earned badges, pending and saved check-ins, your name and avatar, and selected display preferences between devices. Writing preferences, check-in reminder settings, the daily review goal and due order, drafts, stamps, accent choice, photo-check counters and the Gemini key are not backed up or synced. The Firebase web configuration is public by design; access is protected by `firebase/database.rules.json`, which must be published in the Firebase console.
 - **Your Gemini key (optional) stays in your browser.** The app's one server function relays each request to Google and is built not to store or log the key. The key is never part of a backup, and it's never in the code.
 
 ## Known limits
@@ -306,6 +320,8 @@ Vercel refuses to build versions of TanStack Start that have a known security ad
 - [x] Music player, voice picker, atmosphere
 - [x] Leave Lovable; GitHub and Vercel
 - [x] AI check-ins: lesson ranges, question-first prompts, gentle reminders and a backed-up, privately synced journal
+- [x] Calm review pacing: daily goal, due order and backlog spreading
+- [x] Friends: invite codes, shared cards, side-by-side comparison and cheers
 - [ ] Built-in quiz beyond vocabulary — kanji, grammar points and phrases
 - [x] Atmosphere: optional 24-second automatic theme cycling
 - [x] Atmosphere: a few gentle particles, one effect per scene

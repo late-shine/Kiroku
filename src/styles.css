@@ -1366,23 +1366,210 @@ rt {
   height: 184px;
 }
 .profile-card-banner-ink {
-  background: radial-gradient(
-    ellipse at 72% 10%,
-    color-mix(in oklab, var(--primary) 13%, var(--background)),
-    var(--background) 85%
-  );
+  background:
+    radial-gradient(
+      ellipse at 78% 24%,
+      color-mix(in oklab, var(--primary) 16%, var(--background)),
+      transparent 58%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--scrim) 55%, var(--background)) 0%,
+      var(--background) 100%
+    );
 }
 .profile-ink-landscape {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   color: var(--muted-foreground);
   fill: currentColor;
   pointer-events: none;
 }
+.profile-ink-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.profile-ink-star {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--foreground);
+  opacity: 0.28;
+}
+.profile-ink-star[data-star="1"] {
+  left: 44%;
+  top: 18%;
+}
+.profile-ink-star[data-star="2"] {
+  left: 56%;
+  top: 28%;
+  width: 1.5px;
+  height: 1.5px;
+}
+.profile-ink-star[data-star="3"] {
+  left: 65%;
+  top: 14%;
+}
+.profile-ink-star[data-star="4"] {
+  left: 88%;
+  top: 40%;
+  width: 1.5px;
+  height: 1.5px;
+}
+.profile-ink-moon-layer {
+  position: absolute;
+  top: 11%;
+  right: 17%;
+  width: 62px;
+  height: 62px;
+  pointer-events: none;
+}
+.profile-ink-moon-glow {
+  position: absolute;
+  inset: -78%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--primary) 30%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 11%, transparent) 44%,
+    transparent 74%
+  );
+  opacity: 0.72;
+}
+.profile-ink-moon-svg {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.profile-ink-mountains {
+  position: absolute;
+  bottom: -2px;
+  left: -6%;
+  width: 112%;
+  pointer-events: none;
+  will-change: transform;
+}
+.profile-ink-far {
+  height: 82%;
+}
+.profile-ink-mid {
+  height: 70%;
+}
+.profile-ink-fore {
+  height: 50%;
+}
+.profile-ink-mist {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  bottom: 18%;
+  height: 36%;
+  background: radial-gradient(
+    ellipse 62% 58% at 50% 60%,
+    color-mix(in oklab, var(--foreground) 12%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 6%, transparent) 48%,
+    transparent 78%
+  );
+  opacity: 0.55;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+@keyframes ink-moon-breathe {
+  0%,
+  100% {
+    opacity: 0.56;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.94;
+    transform: scale(1.06);
+  }
+}
+@keyframes ink-star-twinkle {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.62;
+    transform: scale(1.15);
+  }
+}
+@keyframes ink-parallax-far {
+  0% {
+    transform: translate3d(-1.4%, 0, 0);
+  }
+  100% {
+    transform: translate3d(1.4%, -1.5px, 0);
+  }
+}
+@keyframes ink-parallax-mid {
+  0% {
+    transform: translate3d(1.8%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-1.8%, 1px, 0);
+  }
+}
+@keyframes ink-parallax-fore {
+  0% {
+    transform: translate3d(-2.2%, 0, 0);
+  }
+  100% {
+    transform: translate3d(2.2%, 0, 0);
+  }
+}
+@keyframes ink-mist-drift {
+  0% {
+    opacity: 0.42;
+    transform: translate3d(-3.5%, 1px, 0);
+  }
+  50% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0.44;
+    transform: translate3d(3.5%, -2px, 0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-card[data-motion-allowed="true"] .profile-ink-moon-glow {
+    animation: ink-moon-breathe 11s ease-in-out infinite;
+  }
+  .profile-card[data-motion-allowed="true"] .profile-ink-star[data-star="1"] {
+    animation: ink-star-twinkle 5.5s ease-in-out -1.2s infinite;
+  }
+  .profile-card[data-motion-allowed="true"] .profile-ink-star[data-star="2"] {
+    animation: ink-star-twinkle 7s ease-in-out -3.4s infinite;
+  }
+  .profile-card[data-motion-allowed="true"] .profile-ink-star[data-star="3"] {
+    animation: ink-star-twinkle 6.2s ease-in-out -4.8s infinite;
+  }
+  .profile-card[data-motion-allowed="true"] .profile-ink-star[data-star="4"] {
+    animation: ink-star-twinkle 8s ease-in-out -2.1s infinite;
+  }
+  .profile-card[data-motion-allowed="true"] .profile-ink-far {
+    animation: ink-parallax-far 36s ease-in-out infinite alternate;
+  }
+  .profile-card[data-motion-allowed="true"] .profile-ink-mid {
+    animation: ink-parallax-mid 26s ease-in-out infinite alternate;
+  }
+  .profile-card[data-motion-allowed="true"] .profile-ink-fore {
+    animation: ink-parallax-fore 20s ease-in-out infinite alternate;
+  }
+  .profile-card[data-motion-allowed="true"] .profile-ink-mist {
+    animation: ink-mist-drift 28s ease-in-out infinite alternate;
+  }
+}
 .profile-card-wordmark {
   position: absolute;
+  z-index: 2;
   top: 1rem;
   left: 1.625rem;
   display: flex;
@@ -2141,18 +2328,33 @@ rt {
   font-family: var(--font-display);
   font-size: 1.5rem;
 }
+.effect-sample-art {
+  overflow: hidden;
+  padding: 0.15rem;
+  background: radial-gradient(
+    ellipse at 78% 18%,
+    color-mix(in oklab, var(--primary) 16%, var(--background)),
+    var(--background) 85%
+  );
+}
 .effect-sample[data-effect="glint"] {
   border-color: color-mix(in oklab, var(--primary) 50%, transparent);
+}
+.effect-sample[data-effect="petals"] {
+  border-color: color-mix(in oklab, var(--accent-sakura) 46%, transparent);
 }
 .effect-sample[data-effect="breath"] {
   box-shadow: 0 0 8px var(--glow);
 }
 .effect-sample[data-effect="fireflies"] {
-  text-shadow: 0 0 5px var(--primary);
+  border-color: color-mix(in oklab, var(--primary) 42%, transparent);
+}
+.effect-sample[data-effect="vines"] {
+  border-color: color-mix(in oklab, var(--accent-moss) 45%, transparent);
 }
 .card-effects {
   position: absolute;
-  inset: 5px;
+  inset: 0;
   z-index: 3;
   overflow: hidden;
   border-radius: inherit;
@@ -2160,21 +2362,120 @@ rt {
   pointer-events: none;
   contain: paint;
 }
-.card-effect-edge {
+.card-glint-aura {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  pointer-events: none;
+  opacity: 0.62;
+  background:
+    radial-gradient(
+      ellipse 36% 24% at 4% 4%,
+      color-mix(in oklab, var(--primary) 16%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 38% 26% at 96% 96%,
+      color-mix(in oklab, var(--primary) 15%, transparent),
+      transparent 74%
+    );
+}
+.card-glint-sheen {
+  position: absolute;
+  inset: -30% -55%;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 38%,
+    color-mix(in oklab, var(--primary) 14%, transparent) 49%,
+    color-mix(in oklab, var(--foreground) 12%, transparent) 51%,
+    transparent 62%
+  );
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.card-glint-frame {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
+  border-radius: 11px;
+  pointer-events: none;
+}
+.card-effect-edge {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
   stroke: currentColor;
   stroke-width: 1;
 }
-.card-effect-quiet-line {
-  opacity: 0.14;
-}
 .card-effect-trace {
   opacity: 0;
-  stroke-dasharray: 12 88;
+  stroke-dasharray: 18 82;
   stroke-linecap: round;
+}
+.card-glint-trace-b {
+  stroke: var(--foreground);
+  stroke-dasharray: 10 90;
+}
+.card-glint-idle-trace {
+  opacity: 0;
+  stroke-dasharray: 14 86;
+  stroke-linecap: round;
+}
+.card-glint-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+  color: var(--primary);
+  pointer-events: none;
+  transform-box: view-box;
+  transform-origin: center;
+}
+.card-glint-corner-tl {
+  top: -1px;
+  left: -1px;
+}
+.card-glint-corner-tr {
+  top: -1px;
+  right: -1px;
+  transform: scaleX(-1);
+}
+.card-glint-corner-bl {
+  bottom: -1px;
+  left: -1px;
+  transform: scaleY(-1);
+}
+.card-glint-corner-br {
+  bottom: -1px;
+  right: -1px;
+  transform: scale(-1);
+}
+.card-glint-bracket {
+  stroke: var(--primary);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 0.86;
+}
+.card-glint-bracket-inner {
+  stroke: var(--primary);
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 0.44;
+}
+.card-glint-diamond {
+  fill: var(--foreground);
+  opacity: 0.88;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.card-glint-pin {
+  fill: var(--primary);
+  opacity: 0.72;
 }
 .profile-card-motion-ring {
   position: absolute;
@@ -2185,52 +2486,418 @@ rt {
   opacity: 0.16;
   pointer-events: none;
 }
-.card-effect-vine {
+
+/* Living Ink Vine: edge-hugging calligraphic tendrils, hanging swaying roots, and drifting light motes. */
+.card-vine-aura {
   position: absolute;
-  width: 1.75rem;
-  height: 1.75rem;
-  opacity: 0.35;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.72;
+  background:
+    radial-gradient(
+      ellipse 46% 32% at 96% 4%,
+      color-mix(in oklab, var(--accent-moss) 20%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 34% 26% at 6% 96%,
+      color-mix(in oklab, var(--primary) 14%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--accent-moss) 12%, transparent) 0%,
+      transparent 20px,
+      transparent calc(100% - 22px),
+      color-mix(in oklab, var(--accent-moss) 14%, transparent) 100%
+    );
 }
-.card-effect-vine-top {
-  top: 1px;
-  right: 1px;
-}
-.card-effect-vine-bottom {
-  bottom: 1px;
-  left: 1px;
-  transform: rotate(180deg);
-}
-.card-effect-particle {
+.card-vine-svg {
   position: absolute;
-  opacity: 0;
-  background: currentColor;
-  --particle-peak: 0.45;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
 }
-.card-effect-petal {
-  width: 5px;
-  height: 9px;
-  border-radius: 70% 0 70% 0;
+.card-vine-top {
+  top: 0;
+  right: 0;
+  width: min(68%, 300px);
 }
-.card-effect-firefly {
-  width: 3px;
-  height: 3px;
+.card-vine-top-left {
+  top: 0;
+  left: 0;
+  width: min(23%, 102px);
+}
+.card-vine-edge-left {
+  top: 42%;
+  left: 0;
+  width: 24px;
+}
+.card-vine-edge-right {
+  top: 32%;
+  right: 0;
+  width: 28px;
+}
+.card-vine-bottom-left {
+  bottom: 0;
+  left: 0;
+  width: min(44%, 172px);
+}
+.card-vine-bottom-right {
+  bottom: 0;
+  right: 0;
+  width: min(22%, 86px);
+}
+.card-vine-stem-shadow {
+  stroke: var(--scrim);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 0.52;
+}
+.card-vine-stem {
+  stroke: color-mix(in oklab, var(--accent-moss) 78%, var(--primary));
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 0.88;
+}
+.card-vine-stem-thin {
+  stroke: color-mix(in oklab, var(--accent-moss) 64%, var(--primary));
+  stroke-width: 1.2;
+}
+.card-vine-leaf {
+  fill: color-mix(in oklab, var(--accent-moss) 74%, var(--primary));
+  stroke: color-mix(in oklab, var(--primary) 38%, transparent);
+  stroke-width: 0.45;
+  opacity: 0.86;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.card-vine-root {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+.card-vine-root-stroke {
+  stroke: color-mix(in oklab, var(--accent-moss) 68%, var(--foreground));
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 0.78;
+}
+.card-vine-bud {
+  fill: var(--primary);
+  opacity: 0.88;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.card-vine-bud-group {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.card-mote {
+  position: absolute;
   border-radius: 50%;
-  box-shadow: 0 0 5px 1px var(--glow);
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    var(--foreground) 0%,
+    var(--primary) 18%,
+    color-mix(in oklab, var(--accent-moss) 32%, var(--primary)) 40%,
+    transparent 70%
+  );
+  will-change: transform, opacity;
 }
-@keyframes card-golden-trace {
+.card-mote-amber {
+  background: radial-gradient(
+    circle,
+    var(--foreground) 0%,
+    var(--primary) 20%,
+    var(--glow) 46%,
+    transparent 72%
+  );
+}
+
+/* Evening lights: twilight perimeter glow and multi-depth firefly swarm. */
+.card-evening-rim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.65;
+  background:
+    radial-gradient(
+      ellipse 42% 30% at 84% 16%,
+      color-mix(in oklab, var(--primary) 16%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 38% 28% at 14% 86%,
+      color-mix(in oklab, var(--primary) 14%, transparent),
+      transparent 74%
+    );
+}
+.card-firefly-orb {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    var(--foreground) 0%,
+    var(--primary) 20%,
+    var(--glow) 45%,
+    transparent 72%
+  );
+  will-change: transform, opacity;
+}
+.card-firefly-bokeh {
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--primary) 34%, transparent) 0%,
+    color-mix(in oklab, var(--primary) 14%, transparent) 46%,
+    transparent 76%
+  );
+}
+.card-firefly-far {
+  filter: none;
+  opacity: 0;
+}
+.card-firefly-static {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0.65;
+  background: radial-gradient(circle, var(--foreground) 0%, var(--primary) 36%, transparent 76%);
+}
+
+/* Passing petals: ink cherry boughs, notched two-tone sakura blossoms, and calm drifting breeze. */
+.card-petal-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.68;
+  background:
+    radial-gradient(
+      ellipse 44% 30% at 92% 6%,
+      color-mix(in oklab, var(--accent-sakura) 18%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 34% 24% at 8% 95%,
+      color-mix(in oklab, var(--accent-sakura) 13%, transparent),
+      transparent 74%
+    );
+}
+.card-petal-svg {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+.card-petal-bough-top {
+  top: 0;
+  right: 0;
+  width: min(62%, 270px);
+  transform-origin: 96% 10%;
+}
+.card-petal-bough-bottom {
+  bottom: 0;
+  left: 0;
+  width: min(40%, 158px);
+  transform-origin: 6% 92%;
+}
+.card-sakura-branch-shadow {
+  stroke: var(--scrim);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 0.54;
+}
+.card-sakura-branch {
+  stroke: color-mix(in oklab, var(--accent-sakura) 42%, var(--muted-foreground));
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  opacity: 0.9;
+}
+.card-sakura-branch-thin {
+  stroke-width: 1.1;
+  opacity: 0.8;
+}
+.card-sakura-sepals {
+  fill: color-mix(in oklab, var(--accent-moss) 68%, var(--muted-foreground));
+  opacity: 0.84;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.card-sakura-flower {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.card-sakura-petal-fill {
+  fill: color-mix(in oklab, var(--accent-sakura) 82%, var(--foreground));
+  stroke: color-mix(in oklab, var(--scrim) 55%, transparent);
+  stroke-width: 0.35;
+  opacity: 0.94;
+}
+.card-sakura-center {
+  fill: var(--primary);
+  opacity: 0.92;
+}
+.card-sakura-stamen {
+  stroke: var(--primary);
+  stroke-width: 0.65;
+  stroke-linecap: round;
+  opacity: 0.82;
+}
+.card-sakura-buds {
+  fill: color-mix(in oklab, var(--accent-sakura) 88%, var(--primary));
+  opacity: 0.9;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.card-sakura-petal {
+  position: absolute;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.card-sakura-petal-static {
+  opacity: 0.72;
+}
+.card-mote-sakura {
+  background: radial-gradient(
+    circle,
+    var(--foreground) 0%,
+    var(--accent-sakura) 24%,
+    color-mix(in oklab, var(--primary) 42%, transparent) 50%,
+    transparent 74%
+  );
+}
+
+@keyframes card-glint-sweep-a {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 100;
+  }
+  10% {
+    opacity: 0.75;
+  }
+  75% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes card-glint-sweep-b {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: -50;
+  }
+  14% {
+    opacity: 0.62;
+  }
+  78% {
+    opacity: 0.56;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 50;
+  }
+}
+@keyframes card-glint-idle-trace {
   0% {
     opacity: 0;
     stroke-dashoffset: 100;
   }
   8% {
-    opacity: 0.35;
+    opacity: 0.42;
   }
-  85% {
-    opacity: 0.35;
+  52% {
+    opacity: 0.36;
   }
+  65%,
   100% {
     opacity: 0;
     stroke-dashoffset: 0;
+  }
+}
+@keyframes card-glint-sheen-pass {
+  0% {
+    opacity: 0;
+    transform: translate3d(-45%, -10%, 0);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(55%, 10%, 0);
+  }
+}
+@keyframes card-glint-diamond-twinkle {
+  0%,
+  100% {
+    opacity: 0.58;
+    transform: scale(0.86) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14) rotate(12deg);
+  }
+}
+@keyframes card-bough-sway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes card-sakura-sweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.7);
+  }
+  16% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot, -30deg)) scale(0.95);
+  }
+}
+@keyframes card-sakura-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0) rotate(var(--rot, 0deg)) scaleX(0.95);
+  }
+  14% {
+    opacity: var(--mote-peak, 0.78);
+  }
+  45% {
+    transform: translate3d(calc(var(--dx, -20px) * 0.45), calc(var(--dy, 100px) * 0.42), 0)
+      rotate(calc(var(--rot, 0deg) * -0.5)) scaleX(0.62);
+  }
+  78% {
+    opacity: var(--mote-peak, 0.78);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, -20px), var(--dy, 100px), 0) rotate(var(--rot-end, 36deg))
+      scaleX(0.95);
   }
 }
 @keyframes card-lantern-glow {
@@ -2242,14 +2909,130 @@ rt {
     opacity: 0.42;
   }
 }
-@keyframes card-vine-reveal {
-  from {
+@keyframes card-vine-draw {
+  0% {
     opacity: 0;
-    clip-path: inset(100% 0 0 0);
+    stroke-dashoffset: 100;
   }
-  to {
-    opacity: 0.35;
-    clip-path: inset(0);
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes card-leaf-unfurl {
+  0% {
+    opacity: 0;
+    transform: scale(0.12) rotate(-12deg);
+  }
+  70% {
+    opacity: 0.94;
+    transform: scale(1.06) rotate(2deg);
+  }
+  100% {
+    opacity: 0.88;
+    transform: scale(1) rotate(0deg);
+  }
+}
+@keyframes card-leaf-idle {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(2.6deg) scale(1.025);
+  }
+}
+@keyframes card-root-sway-a {
+  0%,
+  100% {
+    transform: rotate(-3.2deg);
+  }
+  50% {
+    transform: rotate(4.2deg);
+  }
+}
+@keyframes card-root-sway-b {
+  0%,
+  100% {
+    transform: rotate(3.4deg);
+  }
+  50% {
+    transform: rotate(-3.8deg);
+  }
+}
+@keyframes card-root-sway-c {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(3.6deg);
+  }
+}
+@keyframes card-vine-aura-breathe {
+  0%,
+  100% {
+    opacity: 0.48;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+@keyframes card-mote-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.35);
+  }
+  20% {
+    opacity: 0.92;
+    transform: translate3d(calc(var(--dx) * 0.25), calc(var(--dy) * 0.25), 0) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx), var(--dy), 0) scale(0.45);
+  }
+}
+@keyframes card-mote-drift {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.72);
+  }
+  20% {
+    opacity: var(--mote-peak, 0.72);
+  }
+  50% {
+    opacity: calc(var(--mote-peak, 0.72) * 0.48);
+    transform: translate3d(var(--dx, 10px), calc(var(--dy, -16px) * 0.55), 0) scale(1.04);
+  }
+  80% {
+    opacity: var(--mote-peak, 0.72);
+    transform: translate3d(calc(var(--dx, 10px) * -0.45), var(--dy, -16px), 0) scale(0.88);
+  }
+}
+@keyframes card-firefly-wander {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.68);
+  }
+  18% {
+    opacity: var(--mote-peak, 0.85);
+  }
+  38% {
+    opacity: calc(var(--mote-peak, 0.85) * 0.32);
+    transform: translate3d(var(--wx, 14px), var(--wy, -14px), 0) scale(1.06);
+  }
+  65% {
+    opacity: var(--mote-peak, 0.85);
+    transform: translate3d(calc(var(--wx, 14px) * -0.65), calc(var(--wy, -14px) * 0.55), 0)
+      scale(0.92);
+  }
+  88% {
+    opacity: 0.22;
   }
 }
 /* Scene leaf-fall uses viewport travel. This bounded variant stays in the card's margins. */
@@ -2273,20 +3056,155 @@ rt {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card-effects[data-phase="running"][data-effect="glint"] .card-effect-trace {
-    animation: card-golden-trace 5s linear 1 both;
-  }
   .profile-card[data-card-effect="breath"][data-effect-phase="running"] .profile-card-motion-ring {
     animation: card-lantern-glow 8s ease-in-out 2 both;
   }
-  .card-effects[data-phase="running"][data-effect="vines"] .card-effect-vine {
-    animation: card-vine-reveal 1.4s ease-out 1 both;
+
+  /* Golden trace: twin perimeter ink-gold sweeps + kintsugi corner crests + settled shimmer. */
+  .card-effects[data-phase="running"][data-effect="glint"] .card-glint-sheen {
+    animation: card-glint-sheen-pass 2.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s 1 both;
   }
-  .card-effects[data-phase="running"] .card-effect-petal {
-    animation: card-petal-pass 11s ease-in-out var(--card-particle-delay) 1 both;
+  .card-effects[data-phase="running"][data-effect="glint"] .card-glint-trace-a {
+    animation: card-glint-sweep-a 2.9s cubic-bezier(0.22, 1, 0.36, 1) 1 both;
   }
-  .card-effects[data-phase="running"] .card-effect-firefly {
-    animation: firefly 9s ease-in-out var(--card-particle-delay) 1 both;
+  .card-effects[data-phase="running"][data-effect="glint"] .card-glint-trace-b {
+    animation: card-glint-sweep-b 2.7s cubic-bezier(0.22, 1, 0.36, 1) 0.18s 1 both;
+  }
+  .card-effects[data-phase="running"][data-effect="glint"]
+    :is(.card-glint-bracket, .card-glint-bracket-inner) {
+    animation: card-vine-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) var(--corner-delay, 0.35s) both;
+  }
+  .card-effects[data-phase="running"][data-effect="glint"] .card-glint-diamond {
+    animation: card-leaf-unfurl 520ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--corner-delay, 0.35s) + 0.3s) both;
+  }
+  .card-effects[data-phase="settled"][data-effect="glint"] .card-glint-idle-trace {
+    animation: card-glint-idle-trace 10s ease-in-out -1.5s infinite;
+  }
+  .card-effects[data-phase="settled"][data-effect="glint"] .card-glint-diamond {
+    animation: card-glint-diamond-twinkle 4.8s ease-in-out var(--corner-delay, 0s) infinite;
+  }
+  .card-effects[data-effect="glint"]:is([data-phase="running"], [data-phase="settled"])
+    .card-glint-aura {
+    animation: card-vine-aura-breathe 9s ease-in-out infinite;
+  }
+  .card-effects[data-effect="glint"]:is([data-phase="running"], [data-phase="settled"])
+    .card-mote-idle {
+    animation: card-mote-drift var(--mote-dur, 12s) ease-in-out var(--mote-delay, 0s) infinite;
+  }
+
+  /* Passing petals: sakura boughs unfurl on entrance, then sway & shed notched petals perpetually. */
+  .card-effects[data-phase="running"][data-effect="petals"]
+    :is(.card-sakura-branch, .card-sakura-branch-shadow) {
+    animation: card-vine-draw var(--stem-dur, 1.4s) cubic-bezier(0.22, 1, 0.36, 1)
+      var(--stem-delay, 0s) both;
+  }
+  .card-effects[data-phase="running"][data-effect="petals"]
+    :is(.card-sakura-flower, .card-sakura-sepals, .card-sakura-buds) {
+    animation: card-leaf-unfurl 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--leaf-delay, 0.55s) both;
+  }
+  .card-effects[data-phase="settled"][data-effect="petals"] .card-petal-bough-top {
+    animation: card-bough-sway 8.5s ease-in-out -1.2s infinite;
+  }
+  .card-effects[data-phase="settled"][data-effect="petals"] .card-petal-bough-bottom {
+    animation: card-bough-sway 9.5s ease-in-out -4.8s infinite;
+  }
+  .card-effects[data-effect="petals"]:is([data-phase="running"], [data-phase="settled"])
+    .card-petal-aura {
+    animation: card-vine-aura-breathe 9s ease-in-out infinite;
+  }
+  .card-effects[data-phase="running"][data-effect="petals"] .card-sakura-petal-burst {
+    animation: card-sakura-sweep 2.4s cubic-bezier(0.22, 1, 0.36, 1) var(--mote-delay, 0s) 1 both;
+  }
+  .card-effects[data-effect="petals"]:is([data-phase="running"], [data-phase="settled"])
+    .card-sakura-petal-drift {
+    animation: card-sakura-fall var(--mote-dur, 15s) ease-in-out var(--mote-delay, 0s) infinite;
+  }
+  .card-effects[data-effect="petals"]:is([data-phase="running"], [data-phase="settled"])
+    .card-mote-idle {
+    animation: card-mote-drift var(--mote-dur, 12s) ease-in-out var(--mote-delay, 0s) infinite;
+  }
+
+  /* Vines: entrance draw & bloom, handing off seamlessly into perpetual root sway + drifting motes. */
+  .card-effects[data-phase="running"][data-effect="vines"]
+    :is(.card-vine-stem, .card-vine-stem-shadow) {
+    animation: card-vine-draw var(--stem-dur, 1.5s) cubic-bezier(0.22, 1, 0.36, 1)
+      var(--stem-delay, 0s) both;
+  }
+  .card-effects[data-phase="running"][data-effect="vines"] .card-vine-root-stroke {
+    animation: card-vine-draw 0.85s ease-out var(--leaf-delay, 0.9s) both;
+  }
+  .card-effects[data-phase="running"][data-effect="vines"] .card-vine-root .card-vine-bud {
+    animation: card-leaf-unfurl 520ms cubic-bezier(0.22, 1, 0.36, 1)
+      calc(var(--leaf-delay, 0.9s) + 0.52s) both;
+  }
+  .card-effects[data-phase="running"][data-effect="vines"]
+    :is(.card-vine-leaf, .card-vine-bud-group) {
+    animation: card-leaf-unfurl 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--leaf-delay, 0.5s) both;
+  }
+  .card-effects[data-phase="settled"][data-effect="vines"] .card-vine-leaf {
+    animation: card-leaf-idle 7.5s ease-in-out var(--leaf-delay, 0s) infinite;
+  }
+  .card-effects[data-effect="vines"]:is([data-phase="running"], [data-phase="settled"])
+    .card-vine-root-a {
+    animation: card-root-sway-a 5.4s ease-in-out -0.8s infinite;
+  }
+  .card-effects[data-effect="vines"]:is([data-phase="running"], [data-phase="settled"])
+    .card-vine-root-b {
+    animation: card-root-sway-b 6.6s ease-in-out -2.1s infinite;
+  }
+  .card-effects[data-effect="vines"]:is([data-phase="running"], [data-phase="settled"])
+    .card-vine-root-c {
+    animation: card-root-sway-c 5.9s ease-in-out -3.4s infinite;
+  }
+  .card-effects[data-effect="vines"]:is([data-phase="running"], [data-phase="settled"])
+    .card-vine-root-d {
+    animation: card-root-sway-b 7.2s ease-in-out -1.5s infinite;
+  }
+  .card-effects[data-effect="vines"]:is([data-phase="running"], [data-phase="settled"])
+    .card-vine-aura {
+    animation: card-vine-aura-breathe 8s ease-in-out infinite;
+  }
+  .card-effects[data-phase="running"] .card-mote-burst {
+    animation: card-mote-burst 1.9s ease-out var(--mote-delay, 0s) 1 both;
+  }
+  .card-effects[data-effect="vines"]:is([data-phase="running"], [data-phase="settled"])
+    .card-mote-idle {
+    animation: card-mote-drift var(--mote-dur, 12s) ease-in-out var(--mote-delay, 0s) infinite;
+  }
+
+  /* Fireflies: soft twilight rim + multi-depth continuous wander. */
+  .card-effects[data-effect="fireflies"]:is([data-phase="running"], [data-phase="settled"])
+    .card-evening-rim {
+    animation: card-vine-aura-breathe 9s ease-in-out infinite;
+  }
+  .card-effects[data-effect="fireflies"]:is([data-phase="running"], [data-phase="settled"])
+    .card-firefly-orb {
+    animation: card-firefly-wander var(--mote-dur, 12s) ease-in-out var(--mote-delay, 0s) infinite;
+  }
+
+  /* Pause ambient loops whenever the card scrolls off-screen or the tab is backgrounded. */
+  .profile-card[data-ambient-paused="true"]
+    :is(
+      .profile-ink-moon-glow,
+      .profile-ink-star,
+      .profile-ink-mountains,
+      .profile-ink-mist,
+      .card-vine-root,
+      .card-vine-leaf,
+      .card-vine-aura,
+      .card-mote-idle,
+      .card-evening-rim,
+      .card-firefly-orb,
+      .card-glint-aura,
+      .card-glint-idle-trace,
+      .card-glint-diamond,
+      .card-petal-aura,
+      .card-petal-bough-top,
+      .card-petal-bough-bottom,
+      .card-sakura-petal-drift
+    ) {
+    animation-play-state: paused !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2295,16 +3213,68 @@ rt {
   }
 }
 @media (max-width: 999px) {
-  .card-studio-preview:not([data-expanded="true"]) .card-effect-vine {
-    width: 1rem;
-    height: 1rem;
+  .card-studio-preview:not([data-expanded="true"]) .profile-ink-moon-layer {
+    width: 26px;
+    height: 26px;
+    top: 10px;
+    right: 7.5rem;
+  }
+  .card-studio-preview:not([data-expanded="true"]) .card-vine-top {
+    width: 112px;
+  }
+  .card-studio-preview:not([data-expanded="true"]) .card-vine-top-left {
+    width: 54px;
+  }
+  .card-studio-preview:not([data-expanded="true"]) .card-petal-bough-top {
+    width: 108px;
+  }
+  .card-studio-preview:not([data-expanded="true"])
+    :is(
+      .card-vine-edge-left,
+      .card-vine-edge-right,
+      .card-vine-bottom-left,
+      .card-vine-bottom-right,
+      .card-petal-bough-bottom,
+      .card-sakura-edge-margin
+    ) {
+    display: none;
+  }
+  .card-studio-preview:not([data-expanded="true"]) .card-glint-frame {
+    inset: 4px;
+  }
+  .card-studio-preview:not([data-expanded="true"]) .card-glint-corner {
+    width: 18px;
+    height: 18px;
   }
   .card-studio-preview:not([data-expanded="true"]) .profile-card-motion-ring {
     inset: -3px;
   }
-  .card-studio-preview:not([data-expanded="true"]) .card-effect-petal {
-    width: 4px;
-    height: 7px;
+}
+@media (max-width: 600px) {
+  .card-vine-top {
+    width: min(64%, 245px);
+  }
+  .card-vine-edge-left {
+    width: 16px;
+  }
+  .card-vine-edge-right {
+    width: 19px;
+  }
+  .card-vine-bottom-left {
+    width: min(42%, 138px);
+  }
+  .card-vine-bottom-right {
+    width: min(20%, 68px);
+  }
+  .card-petal-bough-top {
+    width: min(58%, 220px);
+  }
+  .card-petal-bough-bottom {
+    width: min(38%, 126px);
+  }
+  .card-glint-corner {
+    width: 22px;
+    height: 22px;
   }
 }
 

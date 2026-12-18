@@ -82,6 +82,7 @@ function sharingDay(day: string) {
 /** Shared self/draft/published renderer. A closed cover never renders numeric content. */
 export function ProfileCard(props: Props) {
   const heading = useId();
+  const moonGradId = `kiroku-moon-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [shelfOpen, setShelfOpen] = useState(false);
   const data = props.data;
   const name = data?.n ?? props.cover.n;
@@ -151,6 +152,8 @@ export function ProfileCard(props: Props) {
       ref={motion.root}
       data-card-effect={data ? deco.fx : "none"}
       data-effect-phase={motion.phase}
+      data-motion-allowed={motion.motionAllowed ? "true" : "false"}
+      data-ambient-paused={motion.ambientPaused ? "true" : "false"}
       aria-labelledby={heading}
       data-card-accent={accent}
       className="profile-card relative w-full overflow-hidden rounded-2xl"
@@ -173,27 +176,97 @@ export function ProfileCard(props: Props) {
             scene && <img src={scene.url} alt="" className="size-full object-cover" />
           )}
           {!scene && !visibleUpload && (
-            <svg
-              className="profile-ink-landscape"
-              viewBox="0 0 480 200"
-              preserveAspectRatio="xMidYMid slice"
-              aria-hidden="true"
-            >
-              <circle cx="365" cy="60" r="27" opacity="0.38" />
-              <path d="M0 160 90 95 140 122 225 43 345 143 420 96 480 134V200H0Z" opacity="0.12" />
-              <path
-                d="M0 185 75 134 168 167 290 102 370 155 440 122 480 150V200H0Z"
-                opacity="0.18"
-              />
-              <path d="M0 200V170Q90 138 175 182T350 168T480 178V200Z" opacity="0.22" />
-              <path
-                d="m296 53 6-4 6 4m14 9 5-3 5 3"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                opacity="0.5"
-              />
-            </svg>
+            <div className="profile-ink-landscape" aria-hidden="true">
+              <div className="profile-ink-stars">
+                <span className="profile-ink-star" data-star="1" />
+                <span className="profile-ink-star" data-star="2" />
+                <span className="profile-ink-star" data-star="3" />
+                <span className="profile-ink-star" data-star="4" />
+              </div>
+              <div className="profile-ink-moon-layer">
+                <span className="profile-ink-moon-glow" />
+                <svg viewBox="0 0 80 80" className="profile-ink-moon-svg" fill="none">
+                  <defs>
+                    <radialGradient id={moonGradId} cx="42%" cy="38%" r="58%">
+                      <stop offset="0%" stopColor="var(--foreground)" stopOpacity="0.96" />
+                      <stop offset="55%" stopColor="var(--primary)" stopOpacity="0.78" />
+                      <stop offset="100%" stopColor="var(--primary)" stopOpacity="0.22" />
+                    </radialGradient>
+                  </defs>
+                  <circle
+                    cx="40"
+                    cy="40"
+                    r="31"
+                    stroke="var(--primary)"
+                    strokeWidth="0.6"
+                    opacity="0.24"
+                  />
+                  <circle cx="40" cy="40" r="23" fill={`url(#${moonGradId})`} opacity="0.9" />
+                  <path
+                    d="M47 19A21 21 0 0 1 55 53A19 19 0 0 0 47 19Z"
+                    fill="var(--background)"
+                    opacity="0.2"
+                  />
+                  <circle cx="34" cy="34" r="4.2" fill="var(--background)" opacity="0.09" />
+                  <circle cx="45" cy="46" r="5.5" fill="var(--background)" opacity="0.07" />
+                </svg>
+              </div>
+              <svg
+                className="profile-ink-mountains profile-ink-far"
+                viewBox="0 0 540 160"
+                preserveAspectRatio="xMidYMax slice"
+              >
+                <path
+                  d="M0 132 L78 72 L134 102 L228 24 L318 96 L388 52 L462 98 L540 62 V160 H0 Z"
+                  opacity="0.16"
+                />
+                <path
+                  d="M178 68 L228 24 L274 62"
+                  fill="none"
+                  stroke="var(--primary)"
+                  strokeWidth="0.8"
+                  opacity="0.16"
+                />
+              </svg>
+              <div className="profile-ink-mist" />
+              <svg
+                className="profile-ink-mountains profile-ink-mid"
+                viewBox="0 0 540 140"
+                preserveAspectRatio="xMidYMax slice"
+              >
+                <path
+                  d="M0 124 L62 74 L148 104 L252 44 L344 98 L428 58 L540 94 V140 H0 Z"
+                  opacity="0.28"
+                />
+                <path
+                  d="M252 44 L344 98 L428 58"
+                  fill="none"
+                  stroke="var(--primary)"
+                  strokeWidth="0.9"
+                  opacity="0.24"
+                />
+                <path
+                  d="M294 26 L301 22 L308 26 M318 35 L323 32 L328 35"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  opacity="0.48"
+                />
+              </svg>
+              <svg
+                className="profile-ink-mountains profile-ink-fore"
+                viewBox="0 0 540 100"
+                preserveAspectRatio="xMidYMax slice"
+              >
+                <path d="M0 100 V64 Q96 28 192 68 T378 52 T540 64 V100 Z" opacity="0.45" />
+                <path
+                  d="M52 50 L56 38 L60 50 M66 47 L70 32 L74 47 M79 50 L82 40 L85 50"
+                  fill="currentColor"
+                  opacity="0.42"
+                />
+              </svg>
+            </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-scrim/70 to-transparent" />
           <span className="profile-card-wordmark">
@@ -230,7 +303,7 @@ export function ProfileCard(props: Props) {
       {props.mode === "self" && props.onEdit && (
         <button
           type="button"
-          className={`absolute right-3 top-3 min-h-11 rounded-lg border border-border bg-glass-strong px-3 text-xs ${focus}`}
+          className={`absolute right-3 top-3 z-10 min-h-11 rounded-lg border border-border bg-glass-strong px-3 text-xs ${focus}`}
           onClick={props.onEdit}
         >
           Edit card

@@ -8,7 +8,7 @@ import {
 } from "@/lib/card-motion";
 import { useMotionPreference } from "./use-motion-preference";
 
-/** Finite runs stop permanently on hide/exit; scroll and ordinary renders cannot rearm them. */
+/** Finite entrance runs once per claim; living ambient motion stays paused while hidden/off-screen. */
 export function useCardEffect(
   effect: EffectId,
   requestedRun: CardEffectRun | null | undefined,
@@ -18,33 +18,44 @@ export function useCardEffect(
   const [entryRun] = useState(() => cardEffectRun(effect));
   const run = requestedRun === undefined ? entryRun : requestedRun;
   const preference = useMotionPreference();
+  const [ambientPaused, setAmbientPaused] = useState(true);
   const [playback, setPlayback] = useState<{
     run: CardEffectRun;
     effect: EffectId;
     phase: CardEffectPhase;
   } | null>(null);
+
   useEffect(() => {
     const element = root.current;
     if (!element || !run || preference === null) return;
-    if (!active) {
+    if (!active || !preference) {
+      setAmbientPaused(true);
       setPlayback({ run, effect, phase: "settled" });
       return;
     }
+
     let timer: ReturnType<typeof setTimeout> | undefined;
     let observer: IntersectionObserver | undefined;
     let disposed = false;
     let visible = false;
     let started = false;
+
+    const syncVisibility = () => {
+      const shown = visible && document.visibilityState === "visible";
+      if (!disposed) setAmbientPaused(!shown);
+      return shown;
+    };
+
     const settle = () => {
       if (timer) clearTimeout(timer);
       timer = undefined;
-      observer?.disconnect();
-      document.removeEventListener("visibilitychange", consider);
       if (!disposed) setPlayback({ run, effect, phase: "settled" });
     };
+
     const consider = () => {
       if (disposed) return;
-      if (!active || document.visibilityState !== "visible" || !visible) {
+      const shown = syncVisibility();
+      if (!active || !shown) {
         if (started) settle();
         return;
       }
@@ -53,7 +64,7 @@ export function useCardEffect(
         settle();
         return;
       }
-      if (!preference || effect === "none" || effect !== run.effect) {
+      if (effect === "none" || effect !== run.effect) {
         settle();
         return;
       }
@@ -61,26 +72,29 @@ export function useCardEffect(
       setPlayback({ run, effect, phase: "running" });
       timer = setTimeout(settle, CARD_EFFECT_DURATION[effect]);
     };
-    if (run.wasPlayed() || !preference || effect !== run.effect || effect === "none") {
+
+    if (run.wasPlayed() || effect !== run.effect || effect === "none") {
       run.claim();
       settle();
-    } else {
-      try {
-        observer = new IntersectionObserver(
-          ([entry]) => {
-            visible = Boolean(entry?.isIntersecting && entry.intersectionRatio > 0);
-            consider();
-          },
-          { threshold: [0, 0.01] },
-        );
-        observer.observe(element);
-        document.addEventListener("visibilitychange", consider);
-      } catch {
-        // Missing visibility support is a static fallback, never an unbounded animation.
-        run.claim();
-        settle();
-      }
     }
+
+    try {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          visible = Boolean(entry?.isIntersecting && entry.intersectionRatio > 0);
+          consider();
+        },
+        { threshold: [0, 0.01] },
+      );
+      observer.observe(element);
+      document.addEventListener("visibilitychange", consider);
+    } catch {
+      // Missing visibility support falls back to static rendering rather than unbounded animation.
+      run.claim();
+      setAmbientPaused(true);
+      settle();
+    }
+
     return () => {
       disposed = true;
       if (timer) clearTimeout(timer);
@@ -88,13 +102,18 @@ export function useCardEffect(
       document.removeEventListener("visibilitychange", consider);
     };
   }, [effect, run, active, preference]);
+
+  const motionAllowed = active && preference === true;
   const phase: CardEffectPhase =
-    active &&
-    preference === true &&
-    playback !== null &&
-    playback.run === run &&
-    playback.effect === effect
+    motionAllowed && playback !== null && playback.run === run && playback.effect === effect
       ? playback.phase
       : "static";
-  return { root, phase, token: run?.token ?? 0 };
+
+  return {
+    root,
+    phase,
+    token: run?.token ?? 0,
+    motionAllowed,
+    ambientPaused: !motionAllowed || ambientPaused,
+  };
 }

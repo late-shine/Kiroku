@@ -23,9 +23,9 @@ export function cardEffectRun(effect: EffectId, token = 0): CardEffectRun {
 export type CardEffectPhase = "static" | "running" | "settled";
 export const CARD_EFFECT_DURATION: Readonly<Record<EffectId, number>> = {
   none: 0,
-  glint: 5000,
+  glint: 3200,
   breath: 16000,
-  vines: 1400,
-  petals: 12000,
-  fireflies: 10000,
+  vines: 3400,
+  petals: 3000,
+  fireflies: 2800,
 };

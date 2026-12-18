@@ -586,7 +586,7 @@ export function DecorChooser({
               <DecorationCollection
                 slot="effect"
                 label="Motion"
-                hint="One quiet effect, then your card settles."
+                hint="Living atmosphere and edge flourishes for your calling card."
                 selected={draft.fx}
                 badges={badges}
                 disabled={disabled || saving}

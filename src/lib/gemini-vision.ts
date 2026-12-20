@@ -68,11 +68,25 @@ export interface VisionComparison {
   photoMatch: boolean;
 }
 
+/** Full models: green ticks by default. Keep in step with VISION_MODEL_CHAIN in gemini-models.ts. */
+const FULL_TICK_MODELS: ReadonlySet<string> = new Set([
+  "gemini-4-hydrogen",
+  "gemini-helium",
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+]);
+
+/** Lite models: ticks only when VISION_TICK_MODE is "all-models". */
+const LITE_TICK_MODELS: ReadonlySet<string> = new Set([
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+]);
+
 export function visionTickAllowed(model: string, mode: VisionTickMode = VISION_TICK_MODE): boolean {
   if (mode === "plain-text") return false;
   const id = normalizeModelId(model);
-  if (id === "gemini-3.1-flash-lite") return mode === "all-models";
-  return id === "gemini-3.8-flash" || id === "gemini-3.6-flash";
+  if (LITE_TICK_MODELS.has(id)) return mode === "all-models";
+  return FULL_TICK_MODELS.has(id);
 }
 
 export function compareItems(

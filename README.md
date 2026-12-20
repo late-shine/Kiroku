@@ -4,7 +4,7 @@
 
 **GitHub →** [github.com/late-shine/Kiroku](https://github.com/late-shine/Kiroku) · **Live app →** [usekiroku.vercel.app](https://usekiroku.vercel.app/)
 
-**Status:** Active personal project. The core lessons, quiz, writing practice, photo check, rewards, writing stats, AI check-ins, Friends and cross-device sync are built. The newest photo-check behavior is still being observed through normal daily study. Remaining ideas are in the [Roadmap](#roadmap).
+**Status:** Active personal project. The core lessons, quiz, writing practice, photo check, rewards, writing stats, AI check-ins, Friends and cross-device sync are built. The newest photo-check behavior, including the Gemini 4 models added to it in December, is still being observed through normal daily study. Remaining ideas are in the [Roadmap](#roadmap).
 
 ![A Kiroku lesson: grammar point, progress ring and the curriculum list](README_images/lesson-overview.png)
 
@@ -62,7 +62,7 @@ No account or API key is required for any of this. Manual copy and paste is the 
 
 **Optional accounts and sync.** Kiroku is local-first, but you can optionally sign in with Google and sync across devices when Firebase is configured. The first sync offers **Merge**, **Use my account's data** or **Use this device's data**; after that, automatic sync runs on app start, when the tab regains focus, when the connection returns and after local changes. **Sync now** and **Choose how to sync…** remain available. Sync includes lessons, completed days, stars and weak-word state, review memory, quiz counters, the 7-day study log, writing records, the writing day log, earned badges, pending and saved check-ins, your name and avatar, and selected display preferences. Writing preferences, check-in reminder settings, the daily review goal and due order, drafts, stamps, accent choice, photo-check counters, the Gemini key, music, active quiz state, voice choice and particle setting stay on the device. Deleting or replacing a day is announced to your other devices, so old state can't sneak back in. Restoring a backup adds to the account; it does not delete account-only days. Unchecking a finished day or removing a star syncs too, so it doesn't come back from another copy.
 
-**Optional Gemini help.** If you add your own Gemini API key, two buttons appear: *Fix with Gemini* repairs a reply that failed the check, and *Save with Gemini* does the Save-only step for you from pasted lesson text. Free-tier models are often busy, so Kiroku tries a chain of five in turn (45 seconds each) and shows you the trail. The result still goes through the same preview before anything is saved.
+**Optional Gemini help.** If you add your own Gemini API key, two buttons appear: *Fix with Gemini* repairs a reply that failed the check, and *Save with Gemini* does the Save-only step for you from pasted lesson text. Free-tier models are often busy, so Kiroku tries a chain of six in turn, newest first (45 seconds each), and shows you the trail. As of December 2026 the chain runs Gemini 4 Hydrogen, Gemini Helium, 3.8 Flash and 3.6 Flash, then 3.5 Flash Lite and 3.1 Flash Lite as last resorts, which have a much bigger daily allowance. Google changes these models often (3.7 Flash and 3.5 Flash have already gone), so the list lives in one place, `src/lib/gemini-models.ts`, and a retired model is a one-line fix. The result still goes through the same preview before anything is saved.
 
 ### Lessons
 
@@ -78,7 +78,7 @@ Writing practice is optional and off by default. Turn it on in Profile and a **W
 
 ![Kiroku's optional photo check for a handwritten page](README_images/writing-photo-check.png)
 
-If you add your own Gemini key in Profile, you can photograph the page for a second opinion. Ticks show where Gemini read the same answer you marked, and you can still override it. The photo goes to Google through Kiroku's relay for that one check, and Kiroku never keeps it.
+If you add your own Gemini key in Profile, you can photograph the page for a second opinion. Ticks show where Gemini read the same answer you marked, and you can still override it. The photo goes to Google through Kiroku's relay for that one check, and Kiroku never keeps it. The photo check has its own, shorter chain of five models (Gemini 4 Hydrogen, Gemini Helium, 3.8 Flash, 3.6 Flash and 3.1 Flash Lite), and only the full models can show a tick: if the answer comes from the Lite model, you see plain text and mark it yourself.
 
 Pages earn a writing rank and badges, a rank stamp (Ink, Moss or Paper), and accent colours that unlock with badges. Once you have saved a page, the Write page also shows seven days of marks and your recent right, photo-checked and by-hand totals.
 
@@ -124,8 +124,9 @@ The avatar button in the header opens your Profile page: a name, an avatar (a Go
 
 Friends is optional and needs a signed-in account. Trade a 10-character code or an invite link from your Profile page; you can have up to 12 friends, and you can remove or block anyone.
 
-- **Your card:** when sharing is on, accepted friends see your rank, study streak, kanji carved, words mastered, lesson, kanji and vocabulary counts, badges, your last 7 days of quiz answers and writing marks, and the card look you chose (banner, frame, status and so on). Your uploaded avatar is included unless you opt out.
-- **Side by side:** compare a week of study, mastery rings, writing ranks and shared badges with a friend, and send a small cheer (one per friend per day).
+- **Your card:** when sharing is on, accepted friends see your rank, study streak, kanji carved, words mastered, lesson, kanji and vocabulary counts, badges, your last 7 days of quiz answers and writing marks, and the card look you chose. Your uploaded avatar is included unless you opt out.
+- **Your look:** the Profile page has a name card you can dress up: ten avatar frames, card borders, small details, a status line (a preset or your own words) and an uploaded banner you crop yourself. Some choices unlock with badges, and a card can carry one gentle, short-lived effect that stays still if your system asks for reduced motion. Friends see the same card.
+- **Side by side:** a **Friends** tab appears in the header once you have a friend or a request. Compare a week of study, mastery rings, writing ranks and shared badges with a friend, and send a small cheer (one per friend per day).
 - **What stays private:** your email, Google sign-in picture, lesson text, word lists and Gemini key are never shared. Nothing is shared until you save your sharing choice, and you can turn sharing off at any time.
 
 Stats on a card are self-reported, not verified achievements.
@@ -152,7 +153,7 @@ Besides the welcome panel, there are small dismissible tip cards on the Quiz, Pr
 
 - Without a configured, signed-in account, everything is per browser. Sync is not a live realtime feed: another device's changes arrive on app start, tab focus, reconnect, or the next local change.
 - Voices depend on what your browser and OS provide, and the selected voice is intentionally per device. Typing readings needs a Japanese keyboard (or switch the Question style to "Choose the word").
-- Free-tier Gemini models get busy and have daily limits; the fallback chain helps but can't promise an answer.
+- Free-tier Gemini models get busy and have daily limits (on the free tier, about 20 requests a day on the full models and 500 on Flash Lite, as of December 2026); the fallback chain helps but can't promise an answer. Kiroku itself allows three photo checks a day.
 - Kiroku doesn't teach, so it can't enforce what the AI teaches. The prompt asks for the level you picked, but an AI can still drift (I once got an N4 kanji in an N5 lesson). Reading the Check section at the top of a reply is the cheap guard.
 - The prompt still grows with your history, although known vocabulary is now deduplicated and sent as Japanese only. A very long course can still make a prompt that's awkward to copy on a phone, and there's no chunked or downloadable prompt yet.
 - Reinforcement is deliberately small: at most three words, sent as Japanese only (a word with several readings can look ambiguous to the AI), with no rotation or random scheduling yet.
@@ -212,7 +213,7 @@ Two rules do most of the work. Builders can't claim what they couldn't see: ever
 
 ### Timeline
 
-The dates come from my local handoff notes.
+Dates up to Oct 28 come from my local handoff notes. Later ones come from the Git history, so they show the day a phase was pushed to GitHub.
 
 | Date | What landed |
 |---|---|
@@ -237,6 +238,15 @@ The dates come from my local handoff notes.
 | Oct 17 | Studio warning for missing days, safe day replacement on one device and across devices, the Progress Memory block and word filters (19b) |
 | Oct 18 | The Lesson Studio as a page, scene particles and lighter image loading, the crossfade fix (20, 21, 21a) |
 | Oct 25–28 | Prompt history made lighter (Japanese-only, deduplicated known vocabulary); the old due-review block replaced by targeted reinforcement of up to three recently, repeatedly missed words |
+| Oct 30–Nov 3 | Optional Writing practice: three-kanji pages with the carve rule, the Gemini photo check, ranks and badges, rank stamps, accent colours, seven-day writing stats and writing sync (Q1–Q10) |
+| Nov 5–6 | Friends: codes and requests, shared cards, the dressable name card (frames, status, uploaded banner, gentle effects), the Friends tab with side-by-side comparison, and cheers (F1–F6) |
+| Nov 14 | Friends screens updated: add-friend drawer, tabs, comparison and cheers |
+| Nov 18 | AI check-ins and the check-in journal, with sync schema 4 |
+| Nov 20 | Two more background images (fallen leaves, orchid conservatory) and an update to the scene particles |
+| Nov 22–23 | Calm review pacing (daily goal, due order, backlog spreading), the gentler step-down after a wrong answer, and fixes across the quiz, word list and welcome screens |
+| Dec 4 | Sync fix: unchecking a finished day or removing a star now stays that way on every device |
+| Dec 18 | The Profile card effects expanded; README refreshed and the check scripts moved out of the repository |
+| Dec 20 | Gemini model lists refreshed for the Gemini 4 models: a text chain of six and a photo-check chain of five |
 
 ### AI tools used
 
@@ -244,7 +254,7 @@ The dates come from my local handoff notes.
 |---|---|
 | **ChatGPT** | My actual Japanese tutor, and one of the AIs I run Kiroku's prompts through |
 | **Grok** | The very first `.md` export — the idea that started all of this. Later one of the planners for the polish pass, and the builder of the deleted-day navigation fix |
-| **Claude** | Built the first rough version; since then a builder and verifier in separate sessions per phase because of daily message limits. Sonnet 5.5 drafted one of the polish plans and merged all of them into the current plan |
+| **Claude** | Built the first rough version; since then a builder and verifier in separate sessions per phase because of daily message limits. Sonnet 5.5 drafted one of the polish plans and merged all of them into the current plan, and in December refreshed the Gemini model lists and this README |
 | **Kimi K3** | Builder for Phases 20 and 21 (the Studio as a page, scene particles and lighter image loading) and for the 21a crossfade fix |
 | **Google AI Studio + Gemini** | Rebuilt the first version with more features and structure; Gemini is also the optional API behind Fix / Save with Gemini |
 | **OpenAI Codex (GPT-5)** | Independent verifier: compared phase changes with the project context and handoffs, reviewed diffs, and ran targeted typecheck, lint and production-build checks before changes were applied |
@@ -291,17 +301,19 @@ npm run lint
 
 The planning documents, the handoff notes and the small check scripts that go with each phase are working files kept outside this repository, so they are not in a normal clone. Most of the checks are plain `tsx` scripts over the pure logic (sync and the Firebase rules shape, backup, the quiz, the prompt, day navigation and replacement, the study log), and a few UI checks run under Vitest and jsdom with temporary packages. None of them can see the app, which is why I still test every phase in the running one.
 
-`npm run lint` mostly reports Prettier formatting findings, because the dense files were never auto-formatted and I don't run `--fix` in the middle of feature work. It rewrites whole files.
+`npm run lint` currently reports no errors and a few warnings, mostly React hook dependency notes. The source is formatted with Prettier.
 
 ## Deploy
 
-Push to GitHub and connect the repo to Vercel. `npm run build` uses Nitro's `vercel` preset, which writes the whole Vercel output itself, so there's no `vercel.json`. The Gemini relay runs as a Vercel Function; its worst case, five models in a row, is about 225 seconds, and Vercel's Hobby plan allows 300.
+Push to GitHub and connect the repo to Vercel. `npm run build` uses Nitro's `vercel` preset, which writes the whole Vercel output itself, so there's no `vercel.json`. The Gemini relay runs as a Vercel Function; its worst case, six models in a row, is about 270 seconds (the photo check's chain of five is about 225), and Vercel's Hobby plan allows 300.
 
 For accounts and sync, add the same six `VITE_FIREBASE_*` variables from `.env.example` to the Vercel project's Environment Variables (Production, and Preview if wanted) before redeploying; Vite bakes them into the client build. Add the production domain to Firebase Authentication's authorized domains and publish the current `firebase/database.rules.json` in Realtime Database → Rules. Random Vercel preview URLs are not automatically authorized for Google sign-in. When a release changes `firebase/database.rules.json`, publish the new rules before any device runs the new build, then hard-refresh open tabs so an old cached one can't sync without the new fields. Targeted reinforcement is such a release: it adds the optional `memory/$id/streak` field and raises the sync schema to 2, so publish the current rules first. An older cached tab then refuses to sync until it's reloaded, rather than silently dropping the streaks.
 
 Writing sync is another rules-changing release: it adds `progress/writing`, `progress/writingLog` and `progress/badges` and raises the sync schema to 3. Older cached tabs refuse to sync until reloaded rather than silently dropping writing history.
 
 **AI check-ins require the current rules too:** they add private `progress/checkins` and raise the sync schema to **4**. Publish the updated rules before releasing this build; older rules reject uploads containing check-ins. Older cached clients refuse schema 4 rather than dropping the journal. Sync uses conditional writes so concurrent devices re-read and merge instead of overwriting each other's changes.
+
+**Friends is a rules-changing release too.** It adds a `friends` tree (codes, requests, links, settings, cards, photos, banners and cheers) next to `users`, and later Friends updates tightened those rules. Publish the complete current `firebase/database.rules.json` before the app that uses it, then refresh any older open tabs.
 
 Vercel refuses to build versions of TanStack Start that have a known security advisory. Phase 15 hit exactly that. The fix is to upgrade `@tanstack/react-start`, `@tanstack/react-router` and `@tanstack/router-plugin` together, then re-run the checks.
 
@@ -321,7 +333,7 @@ Vercel refuses to build versions of TanStack Start that have a known security ad
 - [x] Leave Lovable; GitHub and Vercel
 - [x] AI check-ins: lesson ranges, question-first prompts, gentle reminders and a backed-up, privately synced journal
 - [x] Calm review pacing: daily goal, due order and backlog spreading
-- [x] Friends: invite codes, shared cards, side-by-side comparison and cheers
+- [x] Friends: invite codes, shared cards with a dressable card look, side-by-side comparison and cheers
 - [ ] Built-in quiz beyond vocabulary — kanji, grammar points and phrases
 - [x] Atmosphere: optional 24-second automatic theme cycling
 - [x] Atmosphere: a few gentle particles, one effect per scene

@@ -3,20 +3,33 @@
  * "Get code" showed some with the prefix and some without, so `normalizeModelId()` strips it
  * and `geminiEndpoint()` builds `models/${id}:generateContent` itself.
  *
- * Free-tier limits seen on the user's dashboard: full Flash models 5 requests/min and 20/day;
- * Flash Lite 15/min and 500/day. Pro models showed 0/0, so they are intentionally not here.
- * A renamed or retired model is a one-line fix in this array.
+ * Free-tier limits seen on the user's AI Studio dashboard (Dec 2026): the full text-out models
+ * 5 requests/min and 20/day; the Flash Lite models 15/min and 500/day. Models that showed 0/0
+ * (Gemini 4 Neon, Gemini 4 Carbon, 3.1 Pro, 2 Flash, 2 Flash Lite) are intentionally not here, and
+ * neither are the older 3 Flash and 2.5 Flash Lite (same or worse quota than what is listed).
+ * Gemini 3.7 Flash and 3.5 Flash no longer appear on the dashboard and were removed.
+ * Newest first. A renamed or retired model is a one-line fix in this array.
+ *
+ * If you change a model here, also check `visionTickAllowed()` in gemini-vision.ts: it lists
+ * which models may show a green photo tick.
  */
 export const GEMINI_MODEL_CHAIN: readonly string[] = [
+  "gemini-4-hydrogen",
+  "gemini-helium",
   "gemini-3.8-flash",
-  "gemini-3.7-flash",
   "gemini-3.6-flash",
-  "gemini-3.5-flash",
-  "gemini-3.1-flash-lite", // last resort — much higher daily quota
+  "gemini-3.5-flash-lite", // last resorts — much higher daily quota
+  "gemini-3.1-flash-lite",
 ];
 
-/** Photo checks use only the dashboard-confirmed vision models. */
+/**
+ * Photo checks send an image, so they use text-out models that read images. The Gemini 4 models were
+ * added on the text-out rule and are not yet confirmed on a real photo; 3.8, 3.6 and 3.1 Lite were
+ * confirmed earlier. A 404 here moves on to the next model (see `moveOnNotFound`).
+ */
 export const VISION_MODEL_CHAIN: readonly string[] = [
+  "gemini-4-hydrogen",
+  "gemini-helium",
   "gemini-3.8-flash",
   "gemini-3.6-flash",
   "gemini-3.1-flash-lite",
